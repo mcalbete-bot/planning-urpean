@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planning URPEAN</title>
+  <meta name="theme-color" content="#0c4a6e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Planning URPEAN">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --ocean-900: #0c4a6e;
+      --ocean-700: #0369a1;
+      --ocean-500: #0284c7;
+      --ocean-50: #f0f9ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-tx: #166534;
+      --warn-bg: #fef3c7;
+      --warn-tx: #92400e;
+      --err-bg: #fee2e2;
+      --err-tx: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hidden { display: none !important; }
+
+    /* Écran connexion */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, var(--ocean-900), var(--ocean-500));
+    }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--ocean-900);
+    }
+    .login-card p {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: var(--text);
+    }
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--ocean-500);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--ocean-700);
+      color: #fff;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      background: var(--ocean-50);
+      color: var(--ocean-900);
+    }
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--ocean-50);
+      color: var(--ocean-700);
+      border: 1px solid #bae6fd;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* En-tête app */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--ocean-900);
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .brand { font-weight: 700; font-size: 17px; }
+    .role-pill {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .topbar-actions { display: flex; gap: 6px; }
+
+    /* Navigation 3 onglets et filtres */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px 48px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.2;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--ocean-900);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .months {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .months::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--ocean-700);
+      border-color: var(--ocean-700);
+      color: #fff;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .filter-bar label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* Cartes sorties, baptêmes & résas extérieures */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+    }
+    .card:active { transform: scale(0.99); }
+    .card-cancelled { opacity: 0.72; border-left: 4px solid #dc2626; }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-date { font-weight: 700; font-size: 15px; }
+    .card-time { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .badge {
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .badge-err { background: var(--err-bg); color: var(--err-tx); }
+    /* Badge rouge vif pour Manque 2 (et 3) */
+    .badge-danger { background: #dc2626; color: #ffffff; }
+    .comment {
+      font-size: 13px;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      color: #334155;
+    }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .role-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .role-box.empty {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+    .role-box .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .role-box .val {
+      font-size: 13px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .extra-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modale d'édition */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 600px) { .modal { border-radius: 20px; } }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; color: var(--ocean-900); }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 5px;
+    }
+    .label-row label { font-size: 13px; font-weight: 600; }
+    .quick-btns { display: flex; gap: 6px; }
+    .readonly-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Toast & états */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.err { background: #b91c1c; }
+    .toast.ok { background: #15803d; }
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .offline-banner {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Écran de connexion par code PIN -->
+  <section id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <h1>Planning URPEAN</h1>
+      <p>Connectez-vous avec le code PIN de votre rôle (Secrétaire, Chef de Bord ou Directeur de plongée).</p>
+
+      <label class="field-label" for="pinInput">Code PIN du profil</label>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Ex. 1234" required>
+
+      <label class="field-label" for="nameInput">Mon prénom (optionnel — bouton 1 clic)</label>
+      <input id="nameInput" type="text" autocomplete="given-name" placeholder="Ex. Mikel">
+
+      <label class="check-row">
+        <input id="rememberPin" type="checkbox" checked>
+        <span>Mémoriser ce code sur ce téléphone</span>
+      </label>
+
+      <button id="loginBtn" type="submit" class="btn btn-primary">Ouvrir le planning</button>
+    </form>
+  </section>
+
+  <!-- Interface principale -->
+  <section id="appView" class="hidden">
+    <div id="offlineBanner" class="offline-banner hidden">Hors ligne — les modifications nécessitent une connexion Internet.</div>
+
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <div class="brand">Planning URPEAN</div>
+          <span id="roleBadge" class="role-pill"></span>
+        </div>
+        <div class="topbar-actions">
+          <button id="installBtn" class="btn btn-ghost hidden" type="button">Installer</button>
+          <button id="refreshBtn" class="btn btn-ghost" type="button" title="Actualiser">Actualiser</button>
+          <button id="logoutBtn" class="btn btn-ghost" type="button" title="Changer de profil">Quitter</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="tabs">
+        <button id="tabPlanning" class="tab-btn active" type="button">Planning sorties</button>
+        <button id="tabBaptemes" class="tab-btn" type="button">Baptêmes</button>
+        <button id="tabResaExter" class="tab-btn" type="button">Résa Exter.</button>
+      </div>
+
+      <div id="monthFilters" class="months"></div>
+
+      <div class="filter-bar">
+        <label id="missingFilterWrap">
+          <input id="onlyMissing" type="checkbox">
+          <span>Postes manquants uniquement</span>
+        </label>
+        <span id="countLabel"></span>
+      </div>
+
+      <div id="listContainer"></div>
+    </main>
+  </section>
+
+  <!-- Modale de modification -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle"></h2>
+          <div id="modalSubtitle" class="card-time"></div>
+        </div>
+        <button id="closeModalBtn" class="btn-mini" type="button">Fermer</button>
+      </div>
+      <form id="editForm">
+        <div id="modalFields"></div>
+        <div class="modal-actions">
+          <button id="cancelEditBtn" class="btn btn-secondary" type="button">Annuler</button>
+          <button id="saveEditBtn" class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // === IMPORTANT : REMETTEZ VOTRE VRAIE URL /exec CI-DESSOUS ===
+    const API_URL = 'https://script.google.com/macros/s/AKfycbziQCB4yJpFu7qUel8UWEUrTNVstjSgXUE85tS-BFcpxjxrfass-wetCetAyC6BqJoq/exec';
+
+    const STORAGE_PIN = 'urpean_pin';
+    const STORAGE_NAME = 'urpean_name';
+
+    const state = {
+      pin: '',
+      myName: '',
+      role: '',
+      roleLabel: '',
+      permissions: { planning: [], baptemes: [], resaExter: [] },
+      canSeeContact: false,
+      activeTab: 'planning',
+      selectedMonth: 'ALL',
+      onlyMissing: false,
+      planning: [],
+      monthsPlanning: [],
+      resaExter: [],
+      monthsResaExter: [],
+      baptemes: [],
+      monthsBaptemes: [],
+      editing: null
+    };
+
+    const PLANNING_LABELS = {
+      commentaire: 'Commentaire',
+      secretaire: 'Secrétaire',
+      chefDeBord: 'Chef de Bord',
+      dirPlongee: 'Dir. Plongée',
+      reservationExt: 'Réservation Extérieure',
+      contact: 'Contact',
+      salarie: 'Salarié ?'
+    };
+
+    const RESA_EXTER_LABELS = {
+      commentaire: 'Commentaire',
+      secretaire: 'Secrétaire',
+      chefDeBord: 'Chef de Bord',
+      dirPlongee: 'Dir. Plongée',
+      reservationExt: 'Réservation Extérieure',
+      contact: 'Contact'
+    };
+
+    const BAPTEMES_LABELS = {
+      commentaire: 'Commentaire',
+      bapteme: 'Baptême',
+      encadrants: 'Encadrants',
+      secuSurface: 'Sécu surface potentielle'
+    };
+
+    const ROLE_PRIMARY_FIELD = {
+      secretaire: 'secretaire',
+      chefDeBord: 'chefDeBord',
+      dirPlongee: 'dirPlongee'
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + (type || '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    async function apiCall(payload) {
+      if (API_URL.includes('REMPLACEZ_PAR_VOTRE_URL_EXEC')) {
+        throw new Error('URL Apps Script non configurée dans index.html');
+      }
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Erreur réseau (' + res.status + ')');
+      return res.json();
+    }
+
+    async function loadData(pin, silent) {
+      if (!silent) el('loginBtn').disabled = true;
+      try {
+        const data = await apiCall({ action: 'load', pin: pin });
+        if (!data.ok) {
+          showToast(data.error || 'Connexion refusée.', 'err');
+          if (!silent) localStorage.removeItem(STORAGE_PIN);
+          return false;
+        }
+        state.pin = pin;
+        state.role = data.role;
+        state.roleLabel = data.roleLabel;
+        state.permissions = data.permissions;
+        state.canSeeContact = Boolean(data.canSeeContact);
+        state.planning = data.planning || [];
+        state.monthsPlanning = data.monthsPlanning || [];
+        state.resaExter = data.resaExter || [];
+        state.monthsResaExter = data.monthsResaExter || [];
+        state.baptemes = data.baptemes || [];
+        state.monthsBaptemes = data.monthsBaptemes || [];
+
+        el('roleBadge').textContent = state.roleLabel + (state.myName ? ' • ' + state.myName : '');
+        el('loginView').classList.add('hidden');
+        el('appView').classList.remove('hidden');
+
+        if (state.selectedMonth === 'ALL') pickCurrentMonthIfAvailable();
+        render();
+        return true;
+      } catch (err) {
+        showToast('Impossible de charger : ' + err.message, 'err');
+        return false;
+      } finally {
+        el('loginBtn').disabled = false;
+      }
+    }
+
+    function getActiveMonthsList() {
+      if (state.activeTab === 'planning') return state.monthsPlanning;
+      if (state.activeTab === 'resaExter') return state.monthsResaExter;
+      return state.monthsBaptemes;
+    }
+
+    function pickCurrentMonthIfAvailable() {
+      const monthNames = [
+        'JANVIER', 'FEVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN',
+        'JUILLET', 'AOUT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DECEMBRE'
+      ];
+      const current = monthNames[new Date().getMonth()];
+      const list = getActiveMonthsList();
+      state.selectedMonth = list.indexOf(current) !== -1 ? current : 'ALL';
+    }
+
+    function render() {
+      renderTabs();
+      renderMonths();
+      if (state.activeTab === 'planning' || state.activeTab === 'resaExter') {
+        el('missingFilterWrap').classList.remove('hidden');
+        renderSorties(state.activeTab);
+      } else {
+        el('missingFilterWrap').classList.add('hidden');
+        renderBaptemes();
+      }
+    }
+
+    function renderTabs() {
+      el('tabPlanning').classList.toggle('active', state.activeTab === 'planning');
+      el('tabBaptemes').classList.toggle('active', state.activeTab === 'baptemes');
+      el('tabResaExter').classList.toggle('active', state.activeTab === 'resaExter');
+    }
+
+    function renderMonths() {
+      const list = getActiveMonthsList();
+      let html = '<button type="button" class="pill ' + (state.selectedMonth === 'ALL' ? 'active' : '') + '" data-month="ALL">Tous</button>';
+      list.forEach((m) => {
+        const active = state.selectedMonth === m ? ' active' : '';
+        html += '<button type="button" class="pill' + active + '" data-month="' + escapeHtml(m) + '">' + escapeHtml(m) + '</button>';
+      });
+      const container = el('monthFilters');
+      container.innerHTML = html;
+      container.querySelectorAll('.pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedMonth = btn.getAttribute('data-month');
+          render();
+        });
+      });
+    }
+
+    function renderSorties(type) {
+      const source = type === 'resaExter' ? state.resaExter : state.planning;
+      const items = source.filter((item) => {
+        if (state.selectedMonth !== 'ALL' && item.month !== state.selectedMonth) return false;
+        if (state.onlyMissing && item.secretaire && item.chefDeBord && item.dirPlongee) return false;
+        return true;
+      });
+
+      const unit = type === 'resaExter' ? 'résa' : 'sortie';
+      el('countLabel').textContent = items.length + ' ' + unit + (items.length > 1 ? 's' : '');
+
+      if (!items.length) {
+        el('listContainer').innerHTML = '<div class="empty-state">Aucune ' + unit + ' pour ce filtre.</div>';
+        return;
+      }
+
+      const html = items.map((item) => {
+        const isCancelled = /ANNUL/i.test(item.commentaire);
+        const missingCount = [item.secretaire, item.chefDeBord, item.dirPlongee].filter((v) => !v).length;
+
+        let badge = '<span class="badge badge-ok">Complet</span>';
+        if (isCancelled) {
+          badge = '<span class="badge badge-err">Annulée</span>';
+        } else if (missingCount >= 2) {
+          // Badge rouge vif pour Manque 2 (et 3) — remplacez ">= 2" par "> 0" pour inclure Manque 1
+          badge = '<span class="badge badge-danger">Manque ' + missingCount + '</span>';
+        } else if (missingCount === 1) {
+          badge = '<span class="badge badge-warn">Manque 1</span>';
+        }
+
+        const extras = [];
+        if (item.reservationExt) extras.push('Ext. : ' + escapeHtml(item.reservationExt));
+        if (state.canSeeContact && item.contact) extras.push('Contact : ' + escapeHtml(item.contact));
+        if (type === 'planning' && item.salarie) extras.push('Salarié : ' + escapeHtml(item.salarie));
+
+        return (
+          '<article class="card ' + (isCancelled ? 'card-cancelled' : '') + '" data-id="' + escapeHtml(item.rowId) + '">' +
+            '<div class="card-head">' +
+              '<div><div class="card-date">' + escapeHtml(item.date) + '</div>' +
+              '<div class="card-time">' + escapeHtml(item.rdvClub || 'Horaire non précisé') + '</div></div>' +
+              badge +
+            '</div>' +
+            (item.commentaire ? '<div class="comment">' + escapeHtml(item.commentaire) + '</div>' : '') +
+            '<div class="roles-grid">' +
+              roleBox('Secrétaire', item.secretaire) +
+              roleBox('Chef de Bord', item.chefDeBord) +
+              roleBox('Dir. Plongée', item.dirPlongee) +
+            '</div>' +
+            (extras.length ? '<div class="extra-meta">' + extras.join(' • ') + '</div>' : '') +
+          '</article>'
+        );
+      }).join('');
+
+      const container = el('listContainer');
+      container.innerHTML = html;
+      container.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const item = source.find((p) => p.rowId === card.getAttribute('data-id'));
+          if (item) openModal(type, item);
+        });
+      });
+    }
+
+    function renderBaptemes() {
+      const items = state.baptemes.filter((item) => {
+        if (state.selectedMonth !== 'ALL' && item.month !== state.selectedMonth) return false;
+        return true;
+      });
+      el('countLabel').textContent = items.length + ' baptême' + (items.length > 1 ? 's' : '');
+
+      if (!items.length) {
+        el('listContainer').innerHTML = '<div class="empty-state">Aucun baptême pour ce filtre.</div>';
+        return;
+      }
+
+      const html = items.map((item) => (
+        '<article class="card" data-id="' + escapeHtml(item.rowId) + '">' +
+          '<div class="card-head">' +
+            '<div><div class="card-date">' + escapeHtml(item.date || 'Date à définir') + '</div>' +
+            '<div class="card-time">' + escapeHtml(item.rdvClub || 'Horaire non précisé') + '</div></div>' +
+            '<span class="badge badge-ok">Baptême</span>' +
+          '</div>' +
+          (item.commentaire ? '<div class="comment">' + escapeHtml(item.commentaire) + '</div>' : '') +
+          '<div class="roles-grid">' +
+            roleBox('Baptême', item.bapteme) +
+            roleBox('Encadrants', item.encadrants) +
+            roleBox('Sécu surface', item.secuSurface) +
+          '</div>' +
+        '</article>'
+      )).join('');
+
+      const container = el('listContainer');
+      container.innerHTML = html;
+      container.querySelectorAll('.card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const item = state.baptemes.find((b) => b.rowId === card.getAttribute('data-id'));
+          if (item) openModal('baptemes', item);
+        });
+      });
+    }
+
+    function roleBox(label, val) {
+      const isEmpty = !val;
+      return (
+        '<div class="role-box' + (isEmpty ? ' empty' : '') + '">' +
+          '<div class="lbl">' + escapeHtml(label) + '</div>' +
+          '<div class="val">' + (isEmpty ? 'Libre' : escapeHtml(val)) + '</div>' +
+        '</div>'
+      );
+    }
+
+    function openModal(type, item) {
+      state.editing = { type: type, item: item };
+      const labels = type === 'baptemes'
+        ? BAPTEMES_LABELS
+        : (type === 'resaExter' ? RESA_EXTER_LABELS : PLANNING_LABELS);
+      const allowed = state.permissions[type] || [];
+      const keys = Object.keys(labels);
+
+      el('modalTitle').textContent = item.date || 'Modification';
+      el('modalSubtitle').textContent = 'RDV : ' + (item.rdvClub || 'non précisé');
+
+      const fieldsHtml = keys.map((key) => {
+        if (key === 'contact' && !state.canSeeContact) return '';
+        const isEditable = allowed.indexOf(key) !== -1;
+        const val = item[key] || '';
+
+        if (!isEditable) {
+          return (
+            '<div class="label-row"><label>' + escapeHtml(labels[key]) + ' (lecture seule)</label></div>' +
+            '<div class="readonly-box">' + escapeHtml(val || '—') + '</div>'
+          );
+        }
+
+        const canQuickAssign = ((type === 'planning' || type === 'resaExter') && ROLE_PRIMARY_FIELD[state.role] === key && state.myName);
+        const quickHtml =
+          '<div class="quick-btns">' +
+            (canQuickAssign ? '<button type="button" class="btn-mini" data-fill="' + escapeHtml(key) + '">Me mettre</button>' : '') +
+            '<button type="button" class="btn-mini" data-clear="' + escapeHtml(key) + '">Vider</button>' +
+          '</div>';
+
+        const inputId = 'field_' + key;
+        const fieldHtml = (key === 'commentaire' || key === 'bapteme')
+          ? '<textarea id="' + inputId + '" name="' + key + '" rows="2">' + escapeHtml(val) + '</textarea>'
+          : '<input id="' + inputId + '" name="' + key + '" type="text" value="' + escapeHtml(val) + '">';
+
+        return (
+          '<div class="label-row"><label for="' + inputId + '">' + escapeHtml(labels[key]) + '</label>' + quickHtml + '</div>' +
+          fieldHtml
+        );
+      }).join('');
+
+      el('modalFields').innerHTML = fieldsHtml;
+
+      el('modalFields').querySelectorAll('[data-fill]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-fill');
+          el('field_' + k).value = state.myName;
+        });
+      });
+      el('modalFields').querySelectorAll('[data-clear]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-clear');
+          el('field_' + k).value = '';
+        });
+      });
+
+      el('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      el('modalBackdrop').classList.add('hidden');
+      state.editing = null;
+    }
+
+    el('editForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!state.editing) return;
+      const { type, item } = state.editing;
+      const allowed = state.permissions[type] || [];
+      const updates = {};
+
+      allowed.forEach((key) => {
+        const input = el('field_' + key);
+        if (input) updates[key] = input.value.trim();
+      });
+
+      const actionMap = {
+        planning: 'updatePlanning',
+        baptemes: 'updateBapteme',
+        resaExter: 'updateResaExter'
+      };
+
+      el('saveEditBtn').disabled = true;
+      el('saveEditBtn').textContent = 'Enregistrement…';
+
+      try {
+        const res = await apiCall({
+          action: actionMap[type],
+          pin: state.pin,
+          rowId: item.rowId,
+          updates: updates
+        });
+        if (!res.ok) {
+          showToast(res.error || 'Échec de mise à jour.', 'err');
+          return;
+        }
+        const list = type === 'planning'
+          ? state.planning
+          : (type === 'baptemes' ? state.baptemes : state.resaExter);
+        const idx = list.findIndex((r) => r.rowId === item.rowId);
+        if (idx !== -1) list[idx] = Object.assign({}, list[idx], res.item);
+
+        closeModal();
+        render();
+        showToast('Planning mis à jour.', 'ok');
+      } catch (err) {
+        showToast('Erreur : ' + err.message, 'err');
+      } finally {
+        el('saveEditBtn').disabled = false;
+        el('saveEditBtn').textContent = 'Enregistrer';
+      }
+    });
+
+    el('loginForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const pin = el('pinInput').value.trim();
+      const name = el('nameInput').value.trim();
+      state.myName = name;
+      if (name) localStorage.setItem(STORAGE_NAME, name);
+      else localStorage.removeItem(STORAGE_NAME);
+
+      const ok = await loadData(pin, false);
+      if (ok) {
+        if (el('rememberPin').checked) localStorage.setItem(STORAGE_PIN, pin);
+        else localStorage.removeItem(STORAGE_PIN);
+      }
+    });
+
+    el('tabPlanning').addEventListener('click', () => {
+      state.activeTab = 'planning';
+      state.selectedMonth = 'ALL';
+      pickCurrentMonthIfAvailable();
+      render();
+    });
+    el('tabBaptemes').addEventListener('click', () => {
+      state.activeTab = 'baptemes';
+      state.selectedMonth = 'ALL';
+      pickCurrentMonthIfAvailable();
+      render();
+    });
+    el('tabResaExter').addEventListener('click', () => {
+      state.activeTab = 'resaExter';
+      state.selectedMonth = 'ALL';
+      pickCurrentMonthIfAvailable();
+      render();
+    });
+    el('onlyMissing').addEventListener('change', (ev) => {
+      state.onlyMissing = ev.target.checked;
+      render();
+    });
+    el('refreshBtn').addEventListener('click', () => {
+      loadData(state.pin, true).then((ok) => ok && showToast('Données actualisées.', 'ok'));
+    });
+    el('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_PIN);
+      state.pin = '';
+      el('pinInput').value = '';
+      el('appView').classList.add('hidden');
+      el('loginView').classList.remove('hidden');
+    });
+    el('closeModalBtn').addEventListener('click', closeModal);
+    el('cancelEditBtn').addEventListener('click', closeModal);
+    el('modalBackdrop').addEventListener('click', (ev) => {
+      if (ev.target === el('modalBackdrop')) closeModal();
+    });
+
+    function syncOnline() {
+      el('offlineBanner').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredPrompt = ev;
+      el('installBtn').classList.remove('hidden');
+    });
+    el('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      el('installBtn').classList.add('hidden');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    (function boot() {
+      const savedName = localStorage.getItem(STORAGE_NAME) || '';
+      const savedPin = localStorage.getItem(STORAGE_PIN) || '';
+      el('nameInput').value = savedName;
+      state.myName = savedName;
+      if (savedPin) {
+        el('pinInput').value = savedPin;
+        loadData(savedPin, true);
+      }
+    })();
+  </script>
+</body>
+</html>
