@@ -1,4 +1,4 @@
-const CACHE_NAME = 'urpean-pwa-v1';
+const CACHE_NAME = 'urpean-pwa-v5';
 const APP_SHELL = [
   './',
   './index.html',
