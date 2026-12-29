@@ -274,8 +274,11 @@
     .badge-err { background: var(--err-bg); color: var(--err-tx); }
     .badge-danger { background: #dc2626; color: #ffffff; }
     .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    /* Commentaire en gras sur les 3 onglets (cartes et saisie modale) */
     .comment {
       font-size: 13px;
+      font-weight: 700;
       background: #f8fafc;
       border-radius: 8px;
       padding: 6px 8px;
@@ -283,6 +286,10 @@
       color: #334155;
       white-space: pre-line;
     }
+    #field_commentaire {
+      font-weight: 700;
+    }
+
     .roles-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -412,8 +419,8 @@
   <!-- Écran de connexion par code PIN -->
   <section id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card">
-      <h1>Planning URPEAN</h1>
-      <p>Connectez-vous avec le code PIN de votre rôle (Secrétaire, Chef de Bord ou Directeur de plongée).</p>
+      <h1>Planning URPEAN (v6)</h1>
+      <p>Connectez-vous avec le code PIN de votre rôle (Secrétaire 1111, Chef de Bord 2222 ou Directeur de plongée 3333, Admin 9999).</p>
 
       <label class="field-label" for="pinInput">Code PIN du profil</label>
       <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Ex. 1234" required>
@@ -492,8 +499,8 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // === IMPORTANT : REMETTEZ VOTRE VRAIE URL /exec CI-DESSOUS ===
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxrsSxJF2DjUfQn5DcI8bDLdyVSMHT762a1ucayx0o7TzvteU1Xh4FKZgO-kqJ1M3sE/exec';
+    // === IMPORTANT : REMETTEZ VOTRE VRAIE URL /exec ACTUELLE CI-DESSOUS ===
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx5T4i65lkT661zR8sUiu6AjiybPzCY2ENJc6p3CUumsV6SObwVMKIH8-83_v5Rz-14/exec';
 
     const STORAGE_PIN = 'urpean_pin';
     const STORAGE_NAME = 'urpean_name';
@@ -810,9 +817,11 @@
       const keys = Object.keys(labels);
 
       el('modalTitle').textContent = item.date || 'Modification';
-      const subtitleParts = ['RDV : ' + (item.rdvClub || 'non précisé')];
-      if (type === 'planning' && item.commentaire) subtitleParts.push(item.commentaire);
-      el('modalSubtitle').textContent = subtitleParts.join(' • ');
+      let subtitleHtml = 'RDV : ' + escapeHtml(item.rdvClub || 'non précisé');
+      if (type === 'planning' && item.commentaire) {
+        subtitleHtml += ' • <strong style="color: var(--text);">' + escapeHtml(item.commentaire) + '</strong>';
+      }
+      el('modalSubtitle').innerHTML = subtitleHtml;
 
       const fieldsHtml = keys.map((key) => {
         const isEditable = allowed.indexOf(key) !== -1;
